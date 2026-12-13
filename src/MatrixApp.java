@@ -4,18 +4,12 @@ import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.Locale;
 
 public class MatrixApp extends JFrame {
 
     private final JTextField txtFileA = new JTextField(30);
     private final JTextField txtFileB = new JTextField(30);
     private final JTextArea output = new JTextArea();
-
-    private Matrix matrixA;
-    private Matrix matrixB;
 
     public MatrixApp() {
         super("Программа для работы с двумя матрицами");
@@ -51,8 +45,6 @@ public class MatrixApp extends JFrame {
 
         gbc.gridy = 1;
         gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.fill = GridBagConstraints.NONE;
         top.add(new JLabel("Файл матрицы B:"), gbc);
 
         gbc.gridx = 1;
@@ -76,7 +68,6 @@ public class MatrixApp extends JFrame {
         add(scroll, BorderLayout.CENTER);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
-
         JButton btnAdd = new JButton("Сложение");
         JButton btnSubtract = new JButton("Вычитание");
         JButton btnMultiply = new JButton("Умножение");
@@ -100,7 +91,6 @@ public class MatrixApp extends JFrame {
         buttons.add(btnDetB);
         buttons.add(btnClear);
         buttons.add(btnExit);
-
         add(buttons, BorderLayout.SOUTH);
 
         setSize(950, 650);
@@ -110,24 +100,16 @@ public class MatrixApp extends JFrame {
     private void chooseFile(JTextField target, boolean isA) {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Выберите файл матрицы " + (isA ? "A" : "B"));
-        chooser.setFileFilter(new FileNameExtensionFilter("Текстовые файлы матриц (*.txt)", "txt"));
-
+        chooser.setFileFilter(
+                new FileNameExtensionFilter("Текстовые файлы матриц (*.txt)", "txt"));
         int result = chooser.showOpenDialog(this);
-
         if (result == JFileChooser.APPROVE_OPTION) {
             File file = chooser.getSelectedFile();
             target.setText(file.getAbsolutePath());
-
             try {
                 Matrix matrix = MatrixIO.read(file);
-
-                if (isA) {
-                    matrixA = matrix;
-                } else {
-                    matrixB = matrix;
-                }
-
-                appendLine("Файл матрицы " + (isA ? "A" : "B") + " успешно загружен: " + file.getAbsolutePath());
+                appendLine("Файл матрицы " + (isA ? "A" : "B")
+                        + " успешно загружен: " + file.getAbsolutePath());
                 append(matrix.toDisplay(isA ? "Матрица A" : "Матрица B"));
             } catch (Exception ex) {
                 showError(ex);
@@ -137,26 +119,16 @@ public class MatrixApp extends JFrame {
 
     private Matrix loadMatrix(JTextField target, boolean isA) throws IOException {
         String path = target.getText().trim();
-
         if (path.isEmpty()) {
-            throw new IllegalArgumentException("Не указан файл матрицы " + (isA ? "A" : "B") + ".");
+            throw new IllegalArgumentException(
+                    "Не указан файл матрицы " + (isA ? "A" : "B") + ".");
         }
-
         File file = new File(path);
-
         if (!file.isFile()) {
-            throw new FileNotFoundException("Файл матрицы " + (isA ? "A" : "B") + " не найден: " + path);
+            throw new FileNotFoundException(
+                    "Файл матрицы " + (isA ? "A" : "B") + " не найден: " + path);
         }
-
-        Matrix matrix = MatrixIO.read(file);
-
-        if (isA) {
-            matrixA = matrix;
-        } else {
-            matrixB = matrix;
-        }
-
-        return matrix;
+        return MatrixIO.read(file);
     }
 
     private void doAdd() {
@@ -164,7 +136,6 @@ public class MatrixApp extends JFrame {
             Matrix a = loadMatrix(txtFileA, true);
             Matrix b = loadMatrix(txtFileB, false);
             Matrix c = a.add(b);
-
             appendLine("=== Операция: сложение ===");
             append(a.toDisplay("Матрица A"));
             appendLine("+");
@@ -181,7 +152,6 @@ public class MatrixApp extends JFrame {
             Matrix a = loadMatrix(txtFileA, true);
             Matrix b = loadMatrix(txtFileB, false);
             Matrix c = a.subtract(b);
-
             appendLine("=== Операция: вычитание ===");
             append(a.toDisplay("Матрица A"));
             appendLine("-");
@@ -198,7 +168,6 @@ public class MatrixApp extends JFrame {
             Matrix a = loadMatrix(txtFileA, true);
             Matrix b = loadMatrix(txtFileB, false);
             Matrix c = a.multiply(b);
-
             appendLine("=== Операция: умножение ===");
             append(a.toDisplay("Матрица A"));
             appendLine("×");
@@ -214,10 +183,10 @@ public class MatrixApp extends JFrame {
         try {
             Matrix matrix = loadMatrix(isA ? txtFileA : txtFileB, isA);
             double determinant = matrix.determinant();
-
-            appendLine("=== Операция: определитель матрицы " + (isA ? "A" : "B") + " ===");
+            appendLine("=== Операция: определитель матрицы "
+                    + (isA ? "A" : "B") + " ===");
             append(matrix.toDisplay(isA ? "Матрица A" : "Матрица B"));
-            appendLine("det = " + formatScalar(determinant));
+            appendLine("det = " + MatrixIO.formatScalar(determinant));
         } catch (Exception ex) {
             showError(ex);
         }
@@ -233,22 +202,8 @@ public class MatrixApp extends JFrame {
     }
 
     private void showError(Exception ex) {
-        JOptionPane.showMessageDialog(this, ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
-    }
-
-    private static String formatScalar(double value) {
-        if (Math.abs(value) < 1e-10) {
-            value = 0.0;
-        }
-
-        String s = String.format(Locale.US, "%.6f", value);
-
-        if (s.contains(".")) {
-            s = s.replaceAll("0+$", "");
-            s = s.replaceAll("\\.$", "");
-        }
-
-        return s;
+        JOptionPane.showMessageDialog(this, ex.getMessage(),
+                "Ошибка", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {
@@ -257,238 +212,7 @@ public class MatrixApp extends JFrame {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             } catch (Exception ignored) {
             }
-
             new MatrixApp().setVisible(true);
         });
-    }
-
-    private static class Matrix {
-
-        final int rows;
-        final int cols;
-        final double[][] data;
-
-        Matrix(int rows, int cols, double[][] data) {
-            this.rows = rows;
-            this.cols = cols;
-            this.data = data;
-        }
-
-        Matrix add(Matrix other) {
-            if (rows != other.rows || cols != other.cols) {
-                throw new IllegalArgumentException(
-                        "Сложение возможно только для матриц одинакового размера. "
-                                + "A: " + rows + "x" + cols
-                                + ", B: " + other.rows + "x" + other.cols + "."
-                );
-            }
-
-            double[][] result = new double[rows][cols];
-
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    result[i][j] = data[i][j] + other.data[i][j];
-                }
-            }
-
-            return new Matrix(rows, cols, result);
-        }
-
-        Matrix subtract(Matrix other) {
-            if (rows != other.rows || cols != other.cols) {
-                throw new IllegalArgumentException(
-                        "Вычитание возможно только для матриц одинакового размера. "
-                                + "A: " + rows + "x" + cols
-                                + ", B: " + other.rows + "x" + other.cols + "."
-                );
-            }
-
-            double[][] result = new double[rows][cols];
-
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    result[i][j] = data[i][j] - other.data[i][j];
-                }
-            }
-
-            return new Matrix(rows, cols, result);
-        }
-
-        Matrix multiply(Matrix other) {
-            if (cols != other.rows) {
-                throw new IllegalArgumentException(
-                        "Умножение возможно, если число столбцов матрицы A равно числу строк матрицы B. "
-                                + "A: " + rows + "x" + cols
-                                + ", B: " + other.rows + "x" + other.cols + "."
-                );
-            }
-
-            double[][] result = new double[rows][other.cols];
-
-            for (int i = 0; i < rows; i++) {
-                for (int k = 0; k < cols; k++) {
-                    double left = data[i][k];
-
-                    if (left != 0.0) {
-                        for (int j = 0; j < other.cols; j++) {
-                            result[i][j] += left * other.data[k][j];
-                        }
-                    }
-                }
-            }
-
-            return new Matrix(rows, other.cols, result);
-        }
-
-        double determinant() {
-            if (rows != cols) {
-                throw new IllegalArgumentException(
-                        "Определитель можно вычислить только для квадратной матрицы. "
-                                + "Размер: " + rows + "x" + cols + "."
-                );
-            }
-
-            int n = rows;
-            double[][] m = new double[n][n];
-
-            for (int i = 0; i < n; i++) {
-                System.arraycopy(data[i], 0, m[i], 0, n);
-            }
-
-            double determinant = 1.0;
-
-            for (int i = 0; i < n; i++) {
-                int pivot = i;
-
-                for (int r = i + 1; r < n; r++) {
-                    if (Math.abs(m[r][i]) > Math.abs(m[pivot][i])) {
-                        pivot = r;
-                    }
-                }
-
-                if (Math.abs(m[pivot][i]) < 1e-12) {
-                    return 0.0;
-                }
-
-                if (pivot != i) {
-                    double[] temp = m[i];
-                    m[i] = m[pivot];
-                    m[pivot] = temp;
-                    determinant = -determinant;
-                }
-
-                double pivotValue = m[i][i];
-                determinant *= pivotValue;
-
-                for (int r = i + 1; r < n; r++) {
-                    if (Math.abs(m[r][i]) < 1e-15) {
-                        m[r][i] = 0.0;
-                        continue;
-                    }
-
-                    double factor = m[r][i] / pivotValue;
-                    m[r][i] = 0.0;
-
-                    for (int c = i + 1; c < n; c++) {
-                        m[r][c] -= factor * m[i][c];
-                    }
-                }
-            }
-
-            return determinant;
-        }
-
-        String toDisplay(String title) {
-            StringBuilder sb = new StringBuilder();
-
-            sb.append(title)
-                    .append(" (")
-                    .append(rows)
-                    .append("x")
-                    .append(cols)
-                    .append(")")
-                    .append(System.lineSeparator());
-
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    double value = Math.abs(data[i][j]) < 1e-9 ? 0.0 : data[i][j];
-                    sb.append(String.format(Locale.US, "%10.3f", value));
-                }
-                sb.append(System.lineSeparator());
-            }
-
-            return sb.toString();
-        }
-    }
-
-    private static class MatrixIO {
-
-        static Matrix read(File file) throws IOException {
-            byte[] bytes = Files.readAllBytes(file.toPath());
-            String text = new String(bytes, StandardCharsets.UTF_8);
-
-            if (!text.isEmpty() && text.charAt(0) == '\uFEFF') {
-                text = text.substring(1);
-            }
-
-            text = text.replace(';', ' ');
-            String trimmed = text.trim();
-
-            if (trimmed.isEmpty()) {
-                throw new IOException("Файл пуст.");
-            }
-
-            String[] tokens = trimmed.split("\\s+");
-
-            if (tokens.length < 2) {
-                throw new IOException("В файле должны быть указаны количество строк и количество столбцов.");
-            }
-
-            int rows;
-            int cols;
-
-            try {
-                rows = Integer.parseInt(tokens[0]);
-                cols = Integer.parseInt(tokens[1]);
-            } catch (NumberFormatException ex) {
-                throw new IOException(
-                        "Размерность матрицы должна быть целыми числами: "
-                                + tokens[0] + " " + tokens[1] + ".",
-                        ex
-                );
-            }
-
-            if (rows <= 0 || cols <= 0) {
-                throw new IOException("Количество строк и столбцов должно быть положительным.");
-            }
-
-            long expectedTokens = 2L + (long) rows * cols;
-
-            if (tokens.length < expectedTokens) {
-                throw new IOException(
-                        "Недостаточно данных: ожидалось " + ((long) rows * cols)
-                                + " элементов, найдено " + (tokens.length - 2) + "."
-                );
-            }
-
-            double[][] data = new double[rows][cols];
-            int index = 2;
-
-            try {
-                for (int i = 0; i < rows; i++) {
-                    for (int j = 0; j < cols; j++) {
-                        data[i][j] = parseDouble(tokens[index++]);
-                    }
-                }
-            } catch (NumberFormatException ex) {
-                throw new IOException("Ошибка чтения числа: " + ex.getMessage(), ex);
-            }
-
-            return new Matrix(rows, cols, data);
-        }
-
-        private static double parseDouble(String token) {
-            return Double.parseDouble(token.replace(',', '.'));
-        }
     }
 }
